@@ -1,0 +1,865 @@
+﻿{
+  "name": "Email Router v1",
+  "type": "SHARED",
+  "summary": "",
+  "description": "",
+  "tags": [],
+  "blogUrl": "",
+  "metadata": {
+    "externalId": "rIJvRw2saaQCXsW7bSg4E"
+  },
+  "author": "Harshith Reddy Sama",
+  "categories": [],
+  "pieces": [
+    "@activepieces/piece-schedule",
+    "@activepieces/piece-gmail",
+    "@activepieces/piece-ai",
+    "@activepieces/piece-json",
+    "@activepieces/piece-google-sheets"
+  ],
+  "flows": [
+    {
+      "displayName": "Email Router v1",
+      "trigger": {
+        "name": "trigger",
+        "valid": true,
+        "displayName": "Every X Minutes",
+        "nextAction": {
+          "name": "step_1",
+          "skip": false,
+          "type": "PIECE",
+          "valid": true,
+          "settings": {
+            "input": {
+              "auth": "{{connections['0eorZi6jGczUtaRLOaOD1']}}",
+              "label": null,
+              "category": null,
+              "max_results": 10,
+              "has_attachment": false,
+              "include_spam_trash": false
+            },
+            "pieceName": "@activepieces/piece-gmail",
+            "actionName": "gmail_search_mail",
+            "sampleData": {},
+            "pieceVersion": "0.12.7",
+            "propertySettings": {
+              "to": {
+                "type": "MANUAL"
+              },
+              "from": {
+                "type": "MANUAL"
+              },
+              "label": {
+                "type": "MANUAL"
+              },
+              "content": {
+                "type": "MANUAL"
+              },
+              "subject": {
+                "type": "MANUAL"
+              },
+              "category": {
+                "type": "MANUAL"
+              },
+              "after_date": {
+                "type": "MANUAL"
+              },
+              "before_date": {
+                "type": "MANUAL"
+              },
+              "max_results": {
+                "type": "MANUAL"
+              },
+              "has_attachment": {
+                "type": "MANUAL"
+              },
+              "attachment_name": {
+                "type": "MANUAL"
+              },
+              "include_spam_trash": {
+                "type": "MANUAL"
+              }
+            },
+            "errorHandlingOptions": {
+              "retryOnFailure": {
+                "value": false
+              },
+              "continueOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "skip": false,
+            "type": "LOOP_ON_ITEMS",
+            "valid": true,
+            "settings": {
+              "items": "{{step_1['output']['results']['messages']}}",
+              "sampleData": {}
+            },
+            "displayName": "Loop on Items",
+            "firstLoopAction": {
+              "name": "step_3",
+              "skip": false,
+              "type": "PIECE",
+              "valid": true,
+              "settings": {
+                "input": {
+                  "model": "~openai/gpt-mini-latest",
+                  "prompt": "You are an AI email triage assistant.\nClassify emails into actionable and non-actionable tasks.\nA task is actionable ONLY if the recipient must perform a real action.\nExamples of actionable emails:\n- Submit assignments\n- Schedule meetings\n- Pay invoices\n- Review documents\n- Approve requests\n- Complete project work\n- Respond to clients\n- Attend interviews\nExamples of NON-actionable emails:\n- Marketing emails\n- Newsletters\n- Promotional offers\n- Advertisements\n- Social media notifications\n- GitHub notifications\n- Security notifications that only inform the user\n- Google security alerts saying an application was granted access by the user\n- Login notifications\n- Subscription confirmations\n- Receipts with no required action\nIf the email is only informational, set:\nactionable = false\nReturn ONLY valid JSON in exactly this format:\n{\n  \"actionable\": true,\n  \"title\": \"\",\n  \"summary\": \"\",\n  \"owner\": \"Me\",\n  \"due_date\": \"\",\n  \"due_date_inferred\": false,\n  \"priority\": \"low\",\n  \"project\": \"\",\n  \"reason\": \"\",\n  \"confidence\": 0.95\n}\nRules:\n- Always include every field.\n- If the email is non-actionable:\n  - actionable = false\n  - title = \"\"\n  - summary = short summary of the email\n  - owner = \"Me\"\n  - due_date = \"\"\n  - due_date_inferred = false\n  - priority = \"low\"\n  - project = \"\"\n  - reason = why it is non-actionable\n  - confidence = confidence score between 0 and 1\n- Return ONLY JSON. No markdown. No explanation.\n\n------------------------\nEMAIL TO ANALYZE\nSubject:{{step_2['output']['item']['subject']}}\nBody:{{step_2['output']['item']['text']}}\nReturn ONLY ONE valid JSON object.\nDo not use markdown.\nDo not wrap in ```json.\nDo not explain.\nDo not output anything except the JSON.\nEvery field must always exist.",
+                  "provider": "activepieces",
+                  "webSearch": false,
+                  "creativity": "1",
+                  "maxOutputTokens": "1000",
+                  "webSearchOptions": {}
+                },
+                "pieceName": "@activepieces/piece-ai",
+                "actionName": "askAi",
+                "sampleData": {},
+                "pieceVersion": "0.4.9",
+                "propertySettings": {
+                  "model": {
+                    "type": "MANUAL"
+                  },
+                  "prompt": {
+                    "type": "MANUAL"
+                  },
+                  "provider": {
+                    "type": "MANUAL"
+                  },
+                  "webSearch": {
+                    "type": "MANUAL"
+                  },
+                  "creativity": {
+                    "type": "MANUAL"
+                  },
+                  "conversationKey": {
+                    "type": "MANUAL"
+                  },
+                  "maxOutputTokens": {
+                    "type": "MANUAL"
+                  },
+                  "webSearchOptions": {
+                    "type": "MANUAL",
+                    "schema": {}
+                  }
+                },
+                "errorHandlingOptions": {
+                  "retryOnFailure": {
+                    "value": false
+                  },
+                  "continueOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "skip": false,
+                "type": "PIECE",
+                "valid": true,
+                "settings": {
+                  "input": {
+                    "text": "{{step_3['output']}}"
+                  },
+                  "pieceName": "@activepieces/piece-json",
+                  "actionName": "convert_text_to_json",
+                  "sampleData": {},
+                  "pieceVersion": "0.1.11",
+                  "propertySettings": {
+                    "text": {
+                      "type": "MANUAL"
+                    }
+                  },
+                  "errorHandlingOptions": {
+                    "retryOnFailure": {
+                      "value": false
+                    },
+                    "continueOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_5",
+                  "skip": false,
+                  "type": "ROUTER",
+                  "valid": true,
+                  "children": [
+                    {
+                      "name": "step_8",
+                      "skip": false,
+                      "type": "PIECE",
+                      "valid": true,
+                      "settings": {
+                        "input": {
+                          "url": {
+                            "url": "/users/me/messages/{{step_2['output']['item']['id']}}"
+                          },
+                          "auth": "{{connections['0eorZi6jGczUtaRLOaOD1']}}",
+                          "body": {},
+                          "method": "GET",
+                          "headers": {},
+                          "failsafe": false,
+                          "body_type": "none",
+                          "queryParams": {
+                            "format": "full"
+                          },
+                          "followRedirects": false,
+                          "response_is_binary": false
+                        },
+                        "pieceName": "@activepieces/piece-gmail",
+                        "actionName": "custom_api_call",
+                        "sampleData": {},
+                        "pieceVersion": "0.12.7",
+                        "propertySettings": {
+                          "url": {
+                            "type": "MANUAL",
+                            "schema": {
+                              "url": {
+                                "type": "SHORT_TEXT",
+                                "required": true,
+                                "description": "You can either use the full URL or the relative path to the base URL\ni.e https://gmail.googleapis.com/gmail/v1/resource or /resource",
+                                "displayName": "URL",
+                                "defaultValue": "https://gmail.googleapis.com/gmail/v1"
+                              }
+                            }
+                          },
+                          "body": {
+                            "type": "MANUAL",
+                            "schema": {}
+                          },
+                          "method": {
+                            "type": "MANUAL"
+                          },
+                          "headers": {
+                            "type": "MANUAL"
+                          },
+                          "timeout": {
+                            "type": "MANUAL"
+                          },
+                          "failsafe": {
+                            "type": "MANUAL"
+                          },
+                          "body_type": {
+                            "type": "MANUAL"
+                          },
+                          "queryParams": {
+                            "type": "MANUAL"
+                          },
+                          "followRedirects": {
+                            "type": "MANUAL"
+                          },
+                          "response_is_binary": {
+                            "type": "MANUAL"
+                          }
+                        },
+                        "errorHandlingOptions": {
+                          "retryOnFailure": {
+                            "value": false
+                          },
+                          "continueOnFailure": {
+                            "value": false
+                          }
+                        }
+                      },
+                      "nextAction": {
+                        "name": "step_9",
+                        "skip": false,
+                        "type": "PIECE",
+                        "valid": true,
+                        "settings": {
+                          "input": {
+                            "auth": "{{connections['lUa4IVSxGhhoX6aXOcgoa']}}",
+                            "sheetId": 0,
+                            "headerRow": 1,
+                            "matchCase": true,
+                            "columnName": "K",
+                            "searchValue": "{{step_8['output']['body']['threadId']}}",
+                            "numberOfRows": 1,
+                            "spreadsheetId": "1a_On60P_RdiAxU5HOe6xTq0D-JTa6-6oHtGeXXhTMXs",
+                            "useHeaderNames": true,
+                            "includeTeamDrives": false
+                          },
+                          "pieceName": "@activepieces/piece-google-sheets",
+                          "actionName": "find_rows",
+                          "sampleData": {},
+                          "pieceVersion": "0.16.4",
+                          "propertySettings": {
+                            "sheetId": {
+                              "type": "MANUAL"
+                            },
+                            "headerRow": {
+                              "type": "MANUAL"
+                            },
+                            "matchCase": {
+                              "type": "MANUAL"
+                            },
+                            "columnName": {
+                              "type": "MANUAL"
+                            },
+                            "searchValue": {
+                              "type": "MANUAL"
+                            },
+                            "startingRow": {
+                              "type": "MANUAL"
+                            },
+                            "numberOfRows": {
+                              "type": "MANUAL"
+                            },
+                            "spreadsheetId": {
+                              "type": "MANUAL"
+                            },
+                            "useHeaderNames": {
+                              "type": "MANUAL"
+                            },
+                            "includeTeamDrives": {
+                              "type": "MANUAL"
+                            }
+                          },
+                          "errorHandlingOptions": {
+                            "retryOnFailure": {
+                              "value": false
+                            },
+                            "continueOnFailure": {
+                              "value": false
+                            }
+                          }
+                        },
+                        "nextAction": {
+                          "name": "step_10",
+                          "skip": false,
+                          "type": "ROUTER",
+                          "valid": true,
+                          "children": [
+                            {
+                              "name": "step_11",
+                              "skip": false,
+                              "type": "PIECE",
+                              "valid": true,
+                              "settings": {
+                                "input": {
+                                  "auth": "{{connections['lUa4IVSxGhhoX6aXOcgoa']}}",
+                                  "row_id": "{{step_9['output'][0]['row']}}",
+                                  "values": {
+                                    "A": "{{step_4['output']['actionable']}}",
+                                    "B": "{{step_4['output']['title']}}",
+                                    "C": "{{step_4['output']['summary']}}",
+                                    "D": "{{step_4['output']['owner']}}",
+                                    "E": "{{step_4['output']['due_date']}}",
+                                    "F": "{{step_4['output']['due_date_inferred']}}",
+                                    "G": "{{step_4['output']['priority']}}",
+                                    "H": "{{step_4['output']['project']}}",
+                                    "I": "{{step_4['output']['reason']}}",
+                                    "J": "{{step_4['output']['reason']}}",
+                                    "K": "19fc6669e9f4f321",
+                                    "L": "https://mail.google.com/mail/u/0/#inbox/19fc6669e9f4f321"
+                                  },
+                                  "sheetId": 0,
+                                  "spreadsheetId": "1a_On60P_RdiAxU5HOe6xTq0D-JTa6-6oHtGeXXhTMXs",
+                                  "first_row_headers": true,
+                                  "includeTeamDrives": false
+                                },
+                                "pieceName": "@activepieces/piece-google-sheets",
+                                "actionName": "update_row",
+                                "sampleData": {},
+                                "pieceVersion": "0.16.4",
+                                "propertySettings": {
+                                  "row_id": {
+                                    "type": "MANUAL"
+                                  },
+                                  "values": {
+                                    "type": "MANUAL",
+                                    "schema": {
+                                      "A": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "actionable",
+                                        "defaultValue": ""
+                                      },
+                                      "B": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "title",
+                                        "defaultValue": ""
+                                      },
+                                      "C": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "summary",
+                                        "defaultValue": ""
+                                      },
+                                      "D": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "owner",
+                                        "defaultValue": ""
+                                      },
+                                      "E": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "due_date",
+                                        "defaultValue": ""
+                                      },
+                                      "F": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "due_date_inferred",
+                                        "defaultValue": ""
+                                      },
+                                      "G": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "priority",
+                                        "defaultValue": ""
+                                      },
+                                      "H": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "project",
+                                        "defaultValue": ""
+                                      },
+                                      "I": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "reason",
+                                        "defaultValue": ""
+                                      },
+                                      "J": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "confidence",
+                                        "defaultValue": ""
+                                      },
+                                      "K": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "thread_id",
+                                        "defaultValue": ""
+                                      },
+                                      "L": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "thread_link",
+                                        "defaultValue": ""
+                                      }
+                                    }
+                                  },
+                                  "sheetId": {
+                                    "type": "MANUAL"
+                                  },
+                                  "spreadsheetId": {
+                                    "type": "MANUAL"
+                                  },
+                                  "first_row_headers": {
+                                    "type": "MANUAL"
+                                  },
+                                  "includeTeamDrives": {
+                                    "type": "MANUAL"
+                                  }
+                                },
+                                "errorHandlingOptions": {
+                                  "retryOnFailure": {
+                                    "value": false
+                                  },
+                                  "continueOnFailure": {
+                                    "value": false
+                                  }
+                                }
+                              },
+                              "displayName": "Update Row",
+                              "lastUpdatedDate": "2026-08-04T20:26:34.034Z"
+                            },
+                            {
+                              "name": "step_6",
+                              "skip": false,
+                              "type": "PIECE",
+                              "valid": true,
+                              "settings": {
+                                "input": {
+                                  "auth": "{{connections['lUa4IVSxGhhoX6aXOcgoa']}}",
+                                  "values": {
+                                    "A": "{{step_4['output']['actionable']}}",
+                                    "B": "{{step_4['output']['title']}}",
+                                    "C": "{{step_4['output']['summary']}}",
+                                    "D": "{{step_4['output']['owner']}}",
+                                    "E": "{{step_4['output']['due_date_inferred']}}",
+                                    "F": "{{step_4['output']['due_date_inferred']}}",
+                                    "G": "{{step_4['output']['priority']}}",
+                                    "H": "{{step_4['output']['project']}}",
+                                    "I": "{{step_4['output']['reason']}}",
+                                    "J": "{{step_4['output']['confidence']}}",
+                                    "K": "19fc6669e9f4f321",
+                                    "L": "https://mail.google.com/mail/u/0/#inbox/19fc6669e9f4f321"
+                                  },
+                                  "sheetId": 0,
+                                  "as_string": false,
+                                  "spreadsheetId": "1a_On60P_RdiAxU5HOe6xTq0D-JTa6-6oHtGeXXhTMXs",
+                                  "first_row_headers": true,
+                                  "includeTeamDrives": false
+                                },
+                                "pieceName": "@activepieces/piece-google-sheets",
+                                "actionName": "insert_row",
+                                "sampleData": {},
+                                "pieceVersion": "0.16.4",
+                                "propertySettings": {
+                                  "values": {
+                                    "type": "MANUAL",
+                                    "schema": {
+                                      "A": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "actionable",
+                                        "defaultValue": ""
+                                      },
+                                      "B": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "title",
+                                        "defaultValue": ""
+                                      },
+                                      "C": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "summary",
+                                        "defaultValue": ""
+                                      },
+                                      "D": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "owner",
+                                        "defaultValue": ""
+                                      },
+                                      "E": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "due_date",
+                                        "defaultValue": ""
+                                      },
+                                      "F": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "due_date_inferred",
+                                        "defaultValue": ""
+                                      },
+                                      "G": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "priority",
+                                        "defaultValue": ""
+                                      },
+                                      "H": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "project",
+                                        "defaultValue": ""
+                                      },
+                                      "I": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "reason",
+                                        "defaultValue": ""
+                                      },
+                                      "J": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "confidence",
+                                        "defaultValue": ""
+                                      },
+                                      "K": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "thread_id",
+                                        "defaultValue": ""
+                                      },
+                                      "L": {
+                                        "type": "SHORT_TEXT",
+                                        "required": false,
+                                        "displayName": "thread_link",
+                                        "defaultValue": ""
+                                      }
+                                    }
+                                  },
+                                  "sheetId": {
+                                    "type": "MANUAL"
+                                  },
+                                  "as_string": {
+                                    "type": "MANUAL"
+                                  },
+                                  "spreadsheetId": {
+                                    "type": "MANUAL"
+                                  },
+                                  "first_row_headers": {
+                                    "type": "MANUAL"
+                                  },
+                                  "includeTeamDrives": {
+                                    "type": "MANUAL"
+                                  }
+                                },
+                                "errorHandlingOptions": {
+                                  "retryOnFailure": {
+                                    "value": false
+                                  },
+                                  "continueOnFailure": {
+                                    "value": false
+                                  }
+                                }
+                              },
+                              "displayName": "Add Row",
+                              "lastUpdatedDate": "2026-08-04T20:34:56.073Z"
+                            },
+                            null
+                          ],
+                          "settings": {
+                            "branches": [
+                              {
+                                "branchName": "Task Exists",
+                                "branchType": "CONDITION",
+                                "conditions": [
+                                  [
+                                    {
+                                      "operator": "EXISTS",
+                                      "firstValue": "{{step_9['output'][0]['row']}}"
+                                    }
+                                  ]
+                                ]
+                              },
+                              {
+                                "branchName": "New Task",
+                                "branchType": "CONDITION",
+                                "conditions": [
+                                  [
+                                    {
+                                      "operator": "DOES_NOT_EXIST",
+                                      "firstValue": "{{step_9['output'][0]['row']}}"
+                                    }
+                                  ]
+                                ]
+                              },
+                              {
+                                "branchName": "Otherwise",
+                                "branchType": "FALLBACK"
+                              }
+                            ],
+                            "sampleData": {},
+                            "executionType": "EXECUTE_FIRST_MATCH"
+                          },
+                          "displayName": "Router",
+                          "lastUpdatedDate": "2026-08-04T21:03:38.439Z"
+                        },
+                        "displayName": "Find Rows",
+                        "lastUpdatedDate": "2026-08-04T11:01:55.146Z"
+                      },
+                      "displayName": "Custom API Call",
+                      "lastUpdatedDate": "2026-08-04T09:50:54.846Z"
+                    },
+                    {
+                      "name": "step_7",
+                      "skip": false,
+                      "type": "PIECE",
+                      "valid": true,
+                      "settings": {
+                        "input": {
+                          "auth": "{{connections['lUa4IVSxGhhoX6aXOcgoa']}}",
+                          "values": {
+                            "A": "{{step_4['output']['title']}}",
+                            "B": "{{step_4['output']['summary']}}",
+                            "C": "{{step_4['output']['reason']}}",
+                            "D": "{{step_4['output']['confidence']}}",
+                            "E": "{{step_4['output']['actionable']}}",
+                            "F": "{{step_4['output']['owner']}}",
+                            "G": "{{step_4['output']['priority']}}",
+                            "H": "{{step_4['output']['project']}}",
+                            "I": "{{step_4['output']['due_date']}}",
+                            "J": "19fc6669e9f4f321",
+                            "K": "https://mail.google.com/mail/u/0/#inbox/19fc6669e9f4f321"
+                          },
+                          "sheetId": 2103593002,
+                          "as_string": false,
+                          "spreadsheetId": "1a_On60P_RdiAxU5HOe6xTq0D-JTa6-6oHtGeXXhTMXs",
+                          "first_row_headers": true,
+                          "includeTeamDrives": false
+                        },
+                        "pieceName": "@activepieces/piece-google-sheets",
+                        "actionName": "insert_row",
+                        "sampleData": {},
+                        "pieceVersion": "0.16.4",
+                        "propertySettings": {
+                          "values": {
+                            "type": "MANUAL",
+                            "schema": {
+                              "A": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "title",
+                                "defaultValue": ""
+                              },
+                              "B": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "summary",
+                                "defaultValue": ""
+                              },
+                              "C": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "reason",
+                                "defaultValue": ""
+                              },
+                              "D": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "confidence",
+                                "defaultValue": ""
+                              },
+                              "E": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "actionable",
+                                "defaultValue": ""
+                              },
+                              "F": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "owner",
+                                "defaultValue": ""
+                              },
+                              "G": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "priority",
+                                "defaultValue": ""
+                              },
+                              "H": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "project",
+                                "defaultValue": ""
+                              },
+                              "I": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "duedate",
+                                "defaultValue": ""
+                              },
+                              "J": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "thread_id",
+                                "defaultValue": ""
+                              },
+                              "K": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "thread_link",
+                                "defaultValue": ""
+                              }
+                            }
+                          },
+                          "sheetId": {
+                            "type": "MANUAL"
+                          },
+                          "as_string": {
+                            "type": "MANUAL"
+                          },
+                          "spreadsheetId": {
+                            "type": "MANUAL"
+                          },
+                          "first_row_headers": {
+                            "type": "MANUAL"
+                          },
+                          "includeTeamDrives": {
+                            "type": "MANUAL"
+                          }
+                        },
+                        "errorHandlingOptions": {
+                          "retryOnFailure": {
+                            "value": false
+                          },
+                          "continueOnFailure": {
+                            "value": false
+                          }
+                        }
+                      },
+                      "displayName": "Add Row",
+                      "lastUpdatedDate": "2026-08-05T07:34:49.128Z"
+                    },
+                    null
+                  ],
+                  "settings": {
+                    "branches": [
+                      {
+                        "branchName": "Actionable Task",
+                        "branchType": "CONDITION",
+                        "conditions": [
+                          [
+                            {
+                              "operator": "TEXT_EXACTLY_MATCHES",
+                              "firstValue": "{{step_4['output']['actionable']}}",
+                              "secondValue": "true",
+                              "caseSensitive": false
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "branchName": "Non ActionableTask",
+                        "branchType": "CONDITION",
+                        "conditions": [
+                          [
+                            {
+                              "operator": "TEXT_EXACTLY_MATCHES",
+                              "firstValue": "{{step_4['output']['actionable']}}",
+                              "secondValue": "false",
+                              "caseSensitive": false
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "branchName": "Otherwise",
+                        "branchType": "FALLBACK"
+                      }
+                    ],
+                    "sampleData": {},
+                    "executionType": "EXECUTE_FIRST_MATCH"
+                  },
+                  "displayName": "Router",
+                  "lastUpdatedDate": "2026-08-04T08:19:52.294Z"
+                },
+                "displayName": "Convert Text to Json",
+                "lastUpdatedDate": "2026-08-04T20:22:43.092Z"
+              },
+              "displayName": "Ask AI",
+              "lastUpdatedDate": "2026-08-05T07:21:50.439Z"
+            },
+            "lastUpdatedDate": "2026-08-03T07:19:48.455Z"
+          },
+          "displayName": "Find Email",
+          "lastUpdatedDate": "2026-08-03T06:54:02.650Z"
+        },
+        "lastUpdatedDate": "2026-08-03T06:44:42.987Z",
+        "type": "PIECE_TRIGGER",
+        "settings": {
+          "sampleData": {},
+          "propertySettings": {
+            "minutes": {
+              "type": "MANUAL"
+            }
+          },
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.21",
+          "triggerName": "every_x_minutes",
+          "input": {
+            "minutes": 5
+          }
+        }
+      },
+      "valid": true,
+      "schemaVersion": "23",
+      "notes": []
+    }
+  ],
+  "status": "PUBLISHED"
+}
